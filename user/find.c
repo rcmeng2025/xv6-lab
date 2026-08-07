@@ -3,9 +3,10 @@
 #include "kernel/stat.h"
 #include "kernel/fcntl.h"
 #include "user/user.h"
+#include "kernel/param.h"
 
 void
-find(char *path, char *filename){
+find(char *path, char *filename, int ex, char *argv[], int argc){
   char buf[512], *p;
   int fd;
   struct dirent de;
@@ -62,10 +63,24 @@ find(char *path, char *filename){
         continue;
     }
     if(strcmp(de.name, filename) == 0){
+      if (ex){
+        if (fork() == 0){
+          char *rargv[MAXARG];
+          int i;
+          for (i=0; argc>4; i++,argc--)
+            rargv[i] = argv[i+4];
+          rargv[i] = buf;
+          exec(rargv[0], rargv);
+          exit(0);
+        }else{
+          wait(0);
+        }
+      }else{
         printf("%s\n", buf);
+      }
     }
     if(st.type == T_DIR){
-      find(buf, filename);
+      find(buf, filename, ex, argv, argc);
     }
   }
   close(fd);
@@ -74,10 +89,10 @@ find(char *path, char *filename){
 int
 main(int argc, char *argv[])
 {
-  if(argc != 3){
-    fprintf(2, "usage: find [path] [filename]\n");
-    exit(1);
+  int ex = 0;
+  if (strcmp(argv[3], "-exec") == 0){
+    ex = 1;
   }
-  find(argv[1], argv[2]);
+  find(argv[1], argv[2], ex,  argv, argc);
   exit(0);
 }
