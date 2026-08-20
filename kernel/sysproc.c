@@ -113,5 +113,8 @@ sys_interpose(void)
 
   argint(0, &mask);
   myproc()->interposemask = mask;
+  if(argstr(1, myproc()->interposepath, MAXPATH) < 0) {
+    return -1;
+  }
   return 0;
 }

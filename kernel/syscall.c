@@ -135,9 +135,20 @@ syscall(void)
 {
   int num;
   struct proc *p = myproc();
+  char sandboxed = 0;
 
   num = p->trapframe->a7;
-  if (p->interposemask && p->interposemask & (1 << num)) {
+  if (p->interposemask & (1 << num)) {
+    sandboxed = 1;
+    if (num == SYS_open || num == SYS_exec) {
+      char path[MAXPATH];
+      argstr(0,path,MAXPATH);
+      if (memcmp(path, myproc()->interposepath, strlen(myproc()->interposepath)) == 0){
+        sandboxed = 0;
+      }
+    }
+  }
+  if (sandboxed) {
     p->trapframe->a0 = -1;
   } else {
     if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {

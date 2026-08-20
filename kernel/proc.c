@@ -292,6 +292,7 @@ kfork(void)
   pid = np->pid;
 
   np->interposemask = p->interposemask;
+  safestrcpy(np->interposepath, p->interposepath, sizeof(p->interposepath));
 
   release(&np->lock);
 
