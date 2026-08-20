@@ -228,6 +228,8 @@ userinit(void)
 
   p->state = RUNNABLE;
 
+  p->interposemask = 0;
+
   release(&p->lock);
 }
 
@@ -288,6 +290,8 @@ kfork(void)
   safestrcpy(np->name, p->name, sizeof(p->name));
 
   pid = np->pid;
+
+  np->interposemask = p->interposemask;
 
   release(&np->lock);
 
